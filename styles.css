@@ -117,12 +117,6 @@ input:focus {
   border-color: var(--primary);
 }
 
-.grid-2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
 .input-row {
   display: flex;
   gap: 8px;
@@ -276,23 +270,6 @@ input:focus {
 }
 
 /* Modo invitado */
-.details-box {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 12px 16px;
-  margin-bottom: 24px;
-  font-size: 0.92rem;
-  color: var(--muted);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.details-box strong {
-  color: var(--text);
-}
-
 .gift-stage {
   display: flex;
   flex-direction: column;
@@ -397,9 +374,6 @@ input:focus {
 }
 
 @media (max-width: 500px) {
-  .grid-2 {
-    grid-template-columns: 1fr;
-  }
   .link-item {
     flex-direction: column;
     align-items: flex-start;

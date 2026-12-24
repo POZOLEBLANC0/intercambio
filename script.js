@@ -5,9 +5,6 @@ let participants = [];
 const organizerView = document.getElementById("organizer-view");
 const guestView = document.getElementById("guest-view");
 
-const eventNameInput = document.getElementById("event-name");
-const eventBudgetInput = document.getElementById("event-budget");
-const eventDateInput = document.getElementById("event-date");
 const participantInput = document.getElementById("participant-input");
 const addParticipantBtn = document.getElementById("add-participant-btn");
 const participantsList = document.getElementById("participants-list");
@@ -18,9 +15,7 @@ const resultsSection = document.getElementById("results-section");
 const linksList = document.getElementById("links-list");
 
 // Elementos Modo Invitado
-const guestEventTitle = document.getElementById("guest-event-title");
 const guestNameEl = document.getElementById("guest-name");
-const guestDetailsEl = document.getElementById("guest-details");
 const giftBox = document.getElementById("gift-box");
 const revealCard = document.getElementById("reveal-card");
 const receiverNameEl = document.getElementById("receiver-name");
@@ -64,20 +59,8 @@ function showGuestView(data) {
   organizerView.classList.add("hidden");
   guestView.classList.remove("hidden");
 
-  guestEventTitle.textContent = data.e || "Intercambio Navideño";
   guestNameEl.textContent = data.g;
   receiverNameEl.textContent = data.r;
-
-  const details = [];
-  if (data.b) details.push(`<div>💰 <strong>Presupuesto:</strong> ${escapeHtml(data.b)}</div>`);
-  if (data.d) details.push(`<div>📅 <strong>Fecha y lugar:</strong> ${escapeHtml(data.d)}</div>`);
-
-  if (details.length > 0) {
-    guestDetailsEl.innerHTML = details.join("");
-    guestDetailsEl.classList.remove("hidden");
-  } else {
-    guestDetailsEl.classList.add("hidden");
-  }
 
   giftBox.classList.remove("hidden");
   revealCard.classList.add("hidden");
@@ -161,25 +144,18 @@ function runDraw() {
 }
 
 function renderLinks(receivers) {
-  const eventName = eventNameInput.value.trim() || "Intercambio Navideño";
-  const budget = eventBudgetInput.value.trim();
-  const date = eventDateInput.value.trim();
   const baseUrl = window.location.href.split("#")[0];
-
   linksList.innerHTML = "";
 
   participants.forEach((giver, i) => {
     const payload = {
-      e: eventName,
-      b: budget,
-      d: date,
       g: giver,
       r: receivers[i],
     };
 
     const secretUrl = `${baseUrl}#regalo=${encodeData(payload)}`;
     const waMessage = encodeURIComponent(
-      `🎄 ¡Hola ${giver}! Aquí está tu link secreto para el ${eventName}. Ábrelo para ver a quién te tocó regalarle (no lo compartas con nadie): ${secretUrl}`
+      `🎄 ¡Hola ${giver}! Aquí está tu link secreto para el intercambio. Ábrelo para ver a quién te tocó regalarle (no lo compartas con nadie): ${secretUrl}`
     );
 
     const li = document.createElement("li");
