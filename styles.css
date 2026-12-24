@@ -102,7 +102,7 @@ label {
   margin-bottom: 6px;
 }
 
-input, select {
+input {
   width: 100%;
   background: var(--bg);
   border: 1px solid var(--border);
@@ -113,7 +113,7 @@ input, select {
   outline: none;
 }
 
-input:focus, select:focus {
+input:focus {
   border-color: var(--primary);
 }
 
@@ -127,12 +127,6 @@ input:focus, select:focus {
   display: flex;
   gap: 8px;
   align-items: center;
-}
-
-.vs-text {
-  font-size: 0.85rem;
-  color: var(--muted);
-  white-space: nowrap;
 }
 
 .divider {
@@ -235,41 +229,6 @@ input:focus, select:focus {
 
 .chip button:hover {
   color: #fb7185;
-}
-
-/* Exclusiones */
-.exclusions-box {
-  background: rgba(15, 23, 42, 0.45);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 14px;
-  margin-bottom: 18px;
-}
-
-.exclusions-list {
-  list-style: none;
-  margin-top: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.exclusion-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.88rem;
-  background: var(--card);
-  padding: 6px 10px;
-  border-radius: 8px;
-}
-
-.exclusion-item button {
-  background: none;
-  border: none;
-  color: #fb7185;
-  cursor: pointer;
-  font-weight: bold;
 }
 
 .error-msg {

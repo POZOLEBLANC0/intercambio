@@ -1,6 +1,5 @@
 // Estado de la aplicación
 let participants = [];
-let exclusions = []; // { from: "Ana", to: "Luis" }
 
 // Elementos del DOM
 const organizerView = document.getElementById("organizer-view");
@@ -12,12 +11,6 @@ const eventDateInput = document.getElementById("event-date");
 const participantInput = document.getElementById("participant-input");
 const addParticipantBtn = document.getElementById("add-participant-btn");
 const participantsList = document.getElementById("participants-list");
-
-const exclusionsSection = document.getElementById("exclusions-section");
-const excludeASelect = document.getElementById("exclude-a");
-const excludeBSelect = document.getElementById("exclude-b");
-const addExclusionBtn = document.getElementById("add-exclusion-btn");
-const exclusionsList = document.getElementById("exclusions-list");
 
 const errorMsg = document.getElementById("error-msg");
 const drawBtn = document.getElementById("draw-btn");
@@ -124,7 +117,6 @@ function addParticipant() {
 
 function removeParticipant(name) {
   participants = participants.filter((p) => p !== name);
-  exclusions = exclusions.filter((ex) => ex.from !== name && ex.to !== name);
   resultsSection.classList.add("hidden");
   renderParticipants();
 }
@@ -142,55 +134,9 @@ function renderParticipants() {
     li.appendChild(btn);
     participantsList.appendChild(li);
   });
-
-  if (participants.length >= 3) {
-    exclusionsSection.classList.remove("hidden");
-    updateExclusionSelects();
-    renderExclusions();
-  } else {
-    exclusionsSection.classList.add("hidden");
-  }
 }
 
-function updateExclusionSelects() {
-  const options = participants
-    .map((p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`)
-    .join("");
-  excludeASelect.innerHTML = options;
-  excludeBSelect.innerHTML = options;
-  if (participants.length > 1) excludeBSelect.selectedIndex = 1;
-}
-
-function addExclusion() {
-  const from = excludeASelect.value;
-  const to = excludeBSelect.value;
-  if (!from || !to || from === to) return;
-
-  const exists = exclusions.some((ex) => ex.from === from && ex.to === to);
-  if (!exists) {
-    exclusions.push({ from, to });
-    renderExclusions();
-  }
-}
-
-function renderExclusions() {
-  exclusionsList.innerHTML = "";
-  exclusions.forEach((ex, idx) => {
-    const li = document.createElement("li");
-    li.className = "exclusion-item";
-    li.innerHTML = `<span><strong>${escapeHtml(ex.from)}</strong> no saca a <strong>${escapeHtml(ex.to)}</strong></span>`;
-    const btn = document.createElement("button");
-    btn.textContent = "×";
-    btn.onclick = () => {
-      exclusions.splice(idx, 1);
-      renderExclusions();
-    };
-    li.appendChild(btn);
-    exclusionsList.appendChild(li);
-  });
-}
-
-// --- Algoritmo de sorteo (garantiza que nadie se saque a sí mismo ni viole exclusiones) ---
+// --- Algoritmo de sorteo (garantiza que nadie se saque a sí mismo ni se repita) ---
 function runDraw() {
   hideError();
   if (participants.length < 3) {
@@ -198,31 +144,17 @@ function runDraw() {
     return;
   }
 
-  const maxAttempts = 500;
   let receivers = null;
 
-  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+  while (!receivers) {
     const shuffled = [...participants];
     for (let i = shuffled.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
     }
 
-    const valid = participants.every((giver, i) => {
-      const receiver = shuffled[i];
-      if (giver === receiver) return false;
-      return !exclusions.some((ex) => ex.from === giver && ex.to === receiver);
-    });
-
-    if (valid) {
-      receivers = shuffled;
-      break;
-    }
-  }
-
-  if (!receivers) {
-    showError("No se pudo hacer el sorteo con esas reglas de exclusión. Quita alguna e intenta de nuevo.");
-    return;
+    const valid = participants.every((giver, i) => giver !== shuffled[i]);
+    if (valid) receivers = shuffled;
   }
 
   renderLinks(receivers);
@@ -328,7 +260,6 @@ addParticipantBtn.addEventListener("click", addParticipant);
 participantInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter") addParticipant();
 });
-addExclusionBtn.addEventListener("click", addExclusion);
 drawBtn.addEventListener("click", runDraw);
 
 giftBox.addEventListener("click", () => {

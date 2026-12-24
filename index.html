@@ -13,9 +13,26 @@
     <!-- MODO ORGANIZADOR -->
     <section id="organizer-view" class="card">
       <header class="header">
+        <span class="badge">🎄 Modo Organizador</span>
         <h1>Intercambio Navideño</h1>
         <p class="subtitle">Genera links secretos sin hacerte spoiler de quién le tocó a quién.</p>
       </header>
+
+      <div class="form-group">
+        <label for="event-name">Nombre del intercambio</label>
+        <input type="text" id="event-name" placeholder="Ej. Intercambio Familia Pérez 2026" />
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="event-budget">Presupuesto</label>
+          <input type="text" id="event-budget" placeholder="Ej. $500 MXN" />
+        </div>
+        <div class="form-group">
+          <label for="event-date">Fecha y lugar</label>
+          <input type="text" id="event-date" placeholder="Ej. 24 de dic, casa de la abuela" />
+        </div>
+      </div>
 
       <hr class="divider" />
 
@@ -29,29 +46,16 @@
 
       <ul id="participants-list" class="chips-list"></ul>
 
-      <!-- Reglas de exclusión -->
-      <div id="exclusions-section" class="exclusions-box hidden">
-        <label>Reglas de exclusión (opcional)</label>
-        <p class="hint">Evita que dos personas se saquen entre sí (parejas, hermanos, etc.).</p>
-        <div class="input-row">
-          <select id="exclude-a"></select>
-          <span class="vs-text">no saca a</span>
-          <select id="exclude-b"></select>
-          <button type="button" id="add-exclusion-btn" class="btn btn-secondary">+</button>
-        </div>
-        <ul id="exclusions-list" class="exclusions-list"></ul>
-      </div>
-
       <p id="error-msg" class="error-msg hidden"></p>
 
       <button type="button" id="draw-btn" class="btn btn-primary btn-full">
-         Sortear y generar links secretos
+        🎁 Sortear y generar links secretos
       </button>
 
       <!-- Resultados (sin spoilers) -->
       <div id="results-section" class="results-section hidden">
         <hr class="divider" />
-        <h2>¡Sorteo listo! </h2>
+        <h2>¡Sorteo listo! 🤫</h2>
         <p class="subtitle">Comparte cada link únicamente con la persona correspondiente.</p>
         <ul id="links-list" class="links-list"></ul>
       </div>
@@ -60,7 +64,7 @@
     <!-- MODO INVITADO -->
     <section id="guest-view" class="card hidden">
       <header class="header">
-        <span class="badge">TOP SECRET </span>
+        <span class="badge">🎁 Invitación Secreta</span>
         <h1 id="guest-event-title">Intercambio Navideño</h1>
         <p class="subtitle">¡Hola, <strong id="guest-name"></strong>!</p>
       </header>
@@ -74,12 +78,13 @@
             <span class="gift-ribbon-v"></span>
             <span class="gift-ribbon-h"></span>
           </div>
-          <span class="gift-tap-text">Toca para saber quien te toco</span>
+          <span class="gift-tap-text">Toca para abrir tu regalo</span>
         </button>
 
         <div id="reveal-card" class="reveal-card hidden">
-          <p class="reveal-label">Te toco darle a:</p>
+          <p class="reveal-label">Te tocó regalarle a:</p>
           <div id="receiver-name" class="receiver-name"></div>
+          <p class="hint">🤫 ¡Guarda el secreto!</p>
         </div>
       </div>
 
