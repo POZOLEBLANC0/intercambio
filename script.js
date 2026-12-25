@@ -59,19 +59,40 @@ function checkSecretLink() {
     }
   }
 
-  organizerView.classList.remove("hidden");
-  guestView.classList.add("hidden");
+  if (organizerView) {
+    organizerView.classList.remove("hidden");
+    organizerView.style.display = "block";
+  }
+  if (guestView) {
+    guestView.classList.add("hidden");
+    guestView.style.display = "none";
+  }
 }
 
 function showGuestView(data) {
-  organizerView.classList.add("hidden");
+  if (!guestView) {
+    alert("Falta la sección 'guest-view' en tu archivo index.html.");
+    return;
+  }
+
+  if (organizerView) {
+    organizerView.classList.add("hidden");
+    organizerView.style.display = "none";
+  }
   guestView.classList.remove("hidden");
+  guestView.style.display = "block";
 
   if (guestNameEl) guestNameEl.textContent = data.g;
   if (receiverNameEl) receiverNameEl.textContent = data.r;
 
-  if (giftBox) giftBox.classList.remove("hidden");
-  if (revealCard) revealCard.classList.add("hidden");
+  if (giftBox) {
+    giftBox.classList.remove("hidden");
+    giftBox.style.display = "flex";
+  }
+  if (revealCard) {
+    revealCard.classList.add("hidden");
+    revealCard.style.display = "none";
+  }
 }
 
 function escapeHtml(text) {
@@ -82,12 +103,13 @@ function escapeHtml(text) {
 
 // --- Lógica del Organizador ---
 function showError(msg) {
+  if (!errorMsg) return;
   errorMsg.textContent = msg;
   errorMsg.classList.remove("hidden");
 }
 
 function hideError() {
-  errorMsg.classList.add("hidden");
+  if (errorMsg) errorMsg.classList.add("hidden");
 }
 
 function addParticipant() {
@@ -108,7 +130,7 @@ function addParticipant() {
 
 function removeParticipant(name) {
   participants = participants.filter((p) => p !== name);
-  resultsSection.classList.add("hidden");
+  if (resultsSection) resultsSection.classList.add("hidden");
   renderParticipants();
 }
 
@@ -239,22 +261,32 @@ function launchConfetti() {
   draw();
 }
 
-// --- Eventos ---
-addParticipantBtn.addEventListener("click", addParticipant);
-participantInput.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") addParticipant();
-});
-drawBtn.addEventListener("click", runDraw);
+// --- Eventos protegidos ---
+if (addParticipantBtn) addParticipantBtn.addEventListener("click", addParticipant);
+if (participantInput) {
+  participantInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") addParticipant();
+  });
+}
+if (drawBtn) drawBtn.addEventListener("click", runDraw);
 
-giftBox.addEventListener("click", () => {
-  giftBox.classList.add("hidden");
-  revealCard.classList.remove("hidden");
-  launchConfetti();
-});
+if (giftBox) {
+  giftBox.addEventListener("click", () => {
+    giftBox.classList.add("hidden");
+    giftBox.style.display = "none";
+    if (revealCard) {
+      revealCard.classList.remove("hidden");
+      revealCard.style.display = "block";
+    }
+    launchConfetti();
+  });
+}
 
-createOwnBtn.addEventListener("click", () => {
-  window.location.href = window.location.origin + window.location.pathname;
-});
+if (createOwnBtn) {
+  createOwnBtn.addEventListener("click", () => {
+    window.location.href = window.location.origin + window.location.pathname;
+  });
+}
 
 window.addEventListener("hashchange", checkSecretLink);
 checkSecretLink();
