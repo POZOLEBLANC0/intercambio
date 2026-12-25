@@ -1,5 +1,6 @@
 // Estado de la aplicación
 let participants = [];
+
 // Elementos del DOM
 const organizerView = document.getElementById("organizer-view");
 const guestView = document.getElementById("guest-view");
@@ -37,19 +38,27 @@ function decodeData(str) {
   return JSON.parse(new TextDecoder().decode(bytes));
 }
 
-// --- Inicialización: detectar si hay link secreto en la URL ---
-function checkHash() {
-  const hash = window.location.hash;
-  if (hash.startsWith("#regalo=")) {
+// --- Detectar si hay link secreto (?regalo=... o #regalo=...) ---
+function checkSecretLink() {
+  const params = new URLSearchParams(window.location.search);
+  let encoded = params.get("regalo");
+
+  if (!encoded && window.location.hash.startsWith("#regalo=")) {
+    encoded = window.location.hash.replace("#regalo=", "");
+  }
+
+  if (encoded) {
     try {
-      const encoded = hash.replace("#regalo=", "");
       const data = decodeData(encoded);
-      showGuestView(data);
-      return;
+      if (data && data.g && data.r) {
+        showGuestView(data);
+        return;
+      }
     } catch (err) {
       alert("El enlace del intercambio no es válido o está incompleto.");
     }
   }
+
   organizerView.classList.remove("hidden");
   guestView.classList.add("hidden");
 }
@@ -58,11 +67,11 @@ function showGuestView(data) {
   organizerView.classList.add("hidden");
   guestView.classList.remove("hidden");
 
-  guestNameEl.textContent = data.g;
-  receiverNameEl.textContent = data.r;
+  if (guestNameEl) guestNameEl.textContent = data.g;
+  if (receiverNameEl) receiverNameEl.textContent = data.r;
 
-  giftBox.classList.remove("hidden");
-  revealCard.classList.add("hidden");
+  if (giftBox) giftBox.classList.remove("hidden");
+  if (revealCard) revealCard.classList.add("hidden");
 }
 
 function escapeHtml(text) {
@@ -118,7 +127,7 @@ function renderParticipants() {
   });
 }
 
-// --- Algoritmo de sorteo (garantiza que nadie se saque a sí mismo ni se repita) ---
+// --- Algoritmo de sorteo ---
 function runDraw() {
   hideError();
   if (participants.length < 3) {
@@ -143,7 +152,7 @@ function runDraw() {
 }
 
 function renderLinks(receivers) {
-  const baseUrl = window.location.href.split("#")[0];
+  const baseUrl = window.location.origin + window.location.pathname;
   linksList.innerHTML = "";
 
   participants.forEach((giver, i) => {
@@ -152,7 +161,7 @@ function renderLinks(receivers) {
       r: receivers[i],
     };
 
-    const secretUrl = `${baseUrl}#regalo=${encodeData(payload)}`;
+    const secretUrl = `${baseUrl}?regalo=${encodeData(payload)}`;
     const waMessage = encodeURIComponent(
       `🎄 ¡Hola ${giver}! Aquí está tu link secreto para el intercambio. Ábrelo para ver a quién te tocó regalarle (no lo compartas con nadie): ${secretUrl}`
     );
@@ -179,7 +188,6 @@ function renderLinks(receivers) {
     waBtn.href = `https://wa.me/?text=${waMessage}`;
     waBtn.target = "_blank";
     waBtn.rel = "noopener noreferrer";
-    waBtn.style.textDecoration = "none";
 
     actions.appendChild(copyBtn);
     actions.appendChild(waBtn);
@@ -194,6 +202,7 @@ function renderLinks(receivers) {
 // --- Confeti al abrir el regalo ---
 function launchConfetti() {
   const canvas = document.getElementById("confetti-canvas");
+  if (!canvas) return;
   const ctx = canvas.getContext("2d");
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
@@ -244,9 +253,8 @@ giftBox.addEventListener("click", () => {
 });
 
 createOwnBtn.addEventListener("click", () => {
-  window.location.hash = "";
-  checkHash();
+  window.location.href = window.location.origin + window.location.pathname;
 });
 
-window.addEventListener("hashchange", checkHash);
-checkHash();
+window.addEventListener("hashchange", checkSecretLink);
+checkSecretLink();
