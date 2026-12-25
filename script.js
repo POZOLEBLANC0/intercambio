@@ -1,6 +1,5 @@
 // Estado de la aplicación
 let participants = [];
-
 // Elementos del DOM
 const organizerView = document.getElementById("organizer-view");
 const guestView = document.getElementById("guest-view");
